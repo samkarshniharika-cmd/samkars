@@ -34,13 +34,28 @@ function copy(v){return JSON.parse(JSON.stringify(v));}
 let state=copy(D), adminUser=null, csrf='';
 async function token(){const r=await fetch('/api/csrf',{credentials:'same-origin'});if(r.ok)csrf=(await r.json()).token||'';return csrf}
 async function adminLoad(){await token();const me=await fetch('/api/auth/me',{credentials:'same-origin'});if(!me.ok){adminUser=null;return false}adminUser=await me.json();const r=await fetch('/api/admin/site-state',{credentials:'same-origin',headers:{'x-csrf-token':csrf}});if(!r.ok)throw Error((await r.json()).error||'Could not load admin data');const v=await r.json();state={...copy(D),...v,brand:{...D.brand,...v.brand},pages:{...D.pages,...v.pages}};return true}
-async function loadPublic(){try{const r=await fetch('/api/site-state');if(r.ok){const v=await r.json();state={...copy(D),...v,brand:{...D.brand,...v.brand},pages:{...D.pages,...v.pages}}}}catch{}}
+let publicSnapshot='', refreshId=0;
+const updates=typeof BroadcastChannel==='function'?new BroadcastChannel('samkarsh-site'):null;
+async function loadPublic(refresh=false){
+  const id=++refreshId;
+  try{
+    const r=await fetch('/api/site-state',{cache:'no-cache'});
+    if(!r.ok||id!==refreshId)return;
+    const snapshot=await r.text();
+    if(id!==refreshId||location.hash.startsWith('#admin'))return;
+    if(refresh&&(snapshot===publicSnapshot||dialog.open||app.querySelector('form[data-dirty]')))return;
+    const v=JSON.parse(snapshot);
+    publicSnapshot=snapshot;
+    state={...copy(D),...v,brand:{...D.brand,...v.brand},pages:{...D.pages,...v.pages}};
+    if(refresh)render(false);
+  }catch{}
+}
 const app=document.getElementById('app'),dialog=document.getElementById('dialog');
 let current='home',adminTab='overview',videoLimit=3;
 const E=v=>String(v??'').replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const par=v=>String(v||'').split(/\n\n+/).filter(Boolean).map(t=>'<p>'+E(t)+'</p>').join('');
 const list=v=>String(v||'').split('\n').filter(Boolean);
-const safeUrl=v=>{v=String(v||'');return /^(https?:\/\/|assets\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(v)?E(v):''};
+const safeUrl=v=>{v=String(v||'');return /^(https?:\/\/|assets\/|\/uploads\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(v)?E(v):''};
 const logo=()=>'<img class="logo" src="'+safeUrl(state.brand.logo)+'" alt="'+E(state.brand.name)+' original logo">';
 const link=(route,label,cls='btn')=>'<a class="'+cls+'" href="#'+route+'">'+E(label)+'</a>';
 const icons=['◇','▦','↗','◎'];
@@ -56,7 +71,7 @@ function btn(label, [action,key,index], css='btn small') {
   return '<button type="button" class="'+css+'" '+actionAttrs(action,key,index)+'>'+E(label)+'</button>';
 }
 function theme(){const b=state.brand;['green','gold','background'].forEach(k=>{if(/^#[0-9a-f]{6}$/i.test(b[k]))document.documentElement.style.setProperty('--'+(k==='background'?'bg':k),b[k])});document.querySelector('link[rel=icon]').href=safeUrl(b.logo)||'assets/logo.webp'}
-async function persist(msg,change){try{if(change)state.activity.unshift({msg:change,time:new Date().toISOString()});const r=await fetch('/api/admin/site-state',{method:'PUT',credentials:'same-origin',headers:{'content-type':'application/json','x-csrf-token':csrf},body:JSON.stringify(state)});if(!r.ok){const x=await r.json().catch(()=>({}));throw Error(x.error||'Save failed')}if(msg)toast(msg);return true}catch(e){toast(e.message||'Changes could not be saved.');return false}}
+async function persist(msg,change,next=state){try{const {enquiries,applications,activity,visits,...content}=next;const r=await fetch('/api/admin/site-state',{method:'PUT',credentials:'same-origin',headers:{'content-type':'application/json','x-csrf-token':csrf},body:JSON.stringify(content)});if(!r.ok){const x=await r.json().catch(()=>({}));throw Error(x.error||'Save failed')}if(change)next.activity.unshift({msg:change,time:new Date().toISOString()});updates?.postMessage('updated');if(msg)toast(msg);return true}catch(e){toast(e.message||'Changes could not be saved.');return false}}
 let toastTimer;function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3200)}
 function toggleNav(force){const n=document.getElementById('navlinks'),b=document.getElementById('menu-toggle');if(!n||!b)return;const open=typeof force==='boolean'?force:!n.classList.contains('open');n.classList.toggle('open',open);b.setAttribute('aria-expanded',String(open));b.innerHTML=open?'×':'☰';}
 function header(){return '<header class="header"><div class="container nav"><a class="brandlink" href="#home" aria-label="SAMKARSH home">'+logo()+'</a><nav class="navlinks" id="navlinks" aria-label="Main navigation">'+navKeys().map(k=>'<a class="'+(current===k?'active':'')+'" '+(current===k?'aria-current="page"':'')+' href="#'+k+'">'+E(title(k))+'</a>').join('')+'</nav><button class="hamburger" id="menu-toggle" aria-label="Toggle navigation menu" aria-controls="navlinks" aria-expanded="false">☰</button></div></header>'}
@@ -66,7 +81,7 @@ function heading(eyebrow,headline,desc='',center=false){return '<div class="sect
 function pageHero(p){return '<section class="page-hero"><div class="container"><h1>'+E(p.title)+'</h1>'+(p.subtitle?'<p>'+E(p.subtitle)+'</p>':'')+'</div></section>'}
 function field(label,name,type='text',value='',required=false,full=false,options=[]){const req=required?' required':'';const attr=' name="'+E(name)+'" '+req;let input=type==='textarea'?'<textarea'+attr+' rows="4">'+E(value)+'</textarea>':type==='select'?'<select'+attr+'><option value="">Select an option</option>'+options.map(o=>'<option '+(value===o?'selected':'')+' value="'+E(o)+'">'+E(o)+'</option>').join('')+'</select>':'<input'+attr+' type="'+type+'" value="'+E(value)+'" '+(type==='tel'?'pattern="[+0-9 ()-]{7,20}"':'')+'>';return '<label class="field '+(full?'full':'')+'"><span>'+E(label)+(required?' *':'')+'</span>'+input+'</label>'}
 function form(kind='enquiry',prefill=''){const coach=kind==='application';return '<form class="form" data-submit="submitPublic" data-key="'+E(kind)+'"><div class="form-grid">'+field('Name','name','text','',true)+field('Phone','phone','tel','',true)+field('Email','email','email','',true)+(coach?field('City','city','text','',true)+field('Area of expertise','expertise','text','',true)+field('Years of experience','experience','number','',true)+field('LinkedIn profile','linkedin','url','',false,true):field('I am a','audience','select',prefill,true,false,['Company','Student','Individual','Coach']))+field('Message','message','textarea','',true,true)+'</div><button class="btn" type="submit">'+(coach?'Apply Now':'Send Enquiry')+'</button><p class="smallnote">Your details are sent securely to SAMKARSH. <a class="text-link" href="#privacy">Privacy Policy</a></p></form>'}
-function contactPoints(){const b=state.brand;return '<div class="contact-points"><div><span class="ic">?</span><span><span class="subtitle">Location</span>'+E(b.location)+'</span></div><div><span class="ic">?</span><span><span class="subtitle">Email</span><a href="mailto:'+E(b.email)+'">'+E(b.email)+'</a></span></div><div><span class="ic">?</span><span><span class="subtitle">WhatsApp</span><a href="'+E(wa())+'" target="_blank" rel="noopener noreferrer">'+E(b.whatsappPhone||b.phone)+'</a></span></div></div>'}
+function contactPoints(){const b=state.brand;return '<div class="contact-points"><div><span class="ic">⌖</span><span><span class="subtitle">Location</span>'+E(b.location)+'</span></div><div><span class="ic">✉</span><span><span class="subtitle">Email</span><a href="mailto:'+E(b.email)+'">'+E(b.email)+'</a></span></div><div><span class="ic">☎</span><span><span class="subtitle">WhatsApp</span><a href="'+E(wa())+'" target="_blank" rel="noopener noreferrer">'+E(b.whatsappPhone||b.phone)+'</a></span></div></div>'}
 function enquiry(prefill=''){return sec('<div class="enquiry-wrap"><div><div class="eyebrow">Contact us</div><h2>Let’s Talk About Your Goals</h2><p>Tell us what you would like to achieve. We’ll help you find the right program.</p>'+contactPoints()+'</div>'+form('enquiry',prefill)+'</div>','soft')}
 function youtubeId(v){let m=String(v).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);return m?m[1]:''}
 function testimonials(){if(!state.videos.length)return '';return sec(heading('Testimonials','What Participants Say','',true)+'<div class="grid g3">'+state.videos.slice(0,videoLimit).map((v,i)=>'<article class="card video-card"><button class="video-placeholder" aria-label="Play testimonial" data-action="playVideo" data-index="'+i+'">▶</button><div class="body"><h3>'+E(v.name)+'</h3><p>'+E(v.role)+' · '+E(v.org)+'</p><p>'+E(v.summary)+'</p></div></article>').join('')+'</div>'+(state.videos.length>videoLimit?'<div style="text-align:center;margin-top:24px">'+btn('View More',['moreVideos'],'btn outline')+'</div>':''))}
@@ -83,11 +98,11 @@ function blogs(){return pageHero(state.pages.blogs)+sec(state.blogs.length?'<p c
 function readBlog(i){const b=state.blogs[i];modal(b.title,'<div class="prose">'+par(b.body)+'</div>')}
 function publicPage(route,type){let p=state.pages[route];let content=route==='home'?home():route==='about'?about():route==='programs'?programs():route==='companies'?companies():route==='coach'?coach():route==='contact'?pageHero(p)+(p.body?sec('<div class="prose">'+par(p.body)+'</div>'):'')+enquiry(type):route==='gallery'?gallery():route==='blogs'?blogs():pageHero(p)+sec('<div class="prose">'+par(p.body)+'</div>');return header()+'<main>'+content+'</main>'+footer()}
 async function submitPublic(e,kind){e.preventDefault();const data=Object.fromEntries(new FormData(e.target));if(kind==='application'&&(!Number.isFinite(Number(data.experience))||Number(data.experience)<0)){toast('Enter a valid number of years.');return;}const message=[data.message,kind==='application'?'City: '+data.city+'\nArea of expertise: '+data.expertise+'\nExperience: '+data.experience+' years\nLinkedIn: '+data.linkedin:''].filter(Boolean).join('\n\n');const body={kind:kind==='application'?'coach':(data.audience==='Company'?'corporate':'contact'),name:data.name,email:data.email,phone:data.phone,subject:kind==='application'?'Coach application':data.audience,message};const button=e.submitter;button.disabled=true;try{const r=await fetch('/api/leads',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const result=await r.json().catch(()=>({}));if(!r.ok)throw Error(result.error||'Could not submit your details. Please try again.');e.target.reset();modal('Thank you!', '<p>Your details have been received. We will be in touch.</p>');}catch(err){toast(err.message)}finally{button.disabled=false}}
-const tabs={overview:['▦','Dashboard'],pages:['▤','Pages & SEO'],programs:['◇','Programs'],founder:['◎','Coach Profile'],home:['⌂','Home Content'],clients:['▥','Clients'],faq:['?','FAQs'],videos:['▶','Testimonials'],gallery:['▧','Gallery'],blogs:['✎','Blogs'],enquiries:['✉','Enquiries'],applications:['♙','Coach Applications'],appearance:['◐','Appearance'],settings:['⚙','Settings'],backup:['⇩','Backup & Activity']};
+const tabs={overview:['▦','Dashboard'],pages:['▤','Pages & SEO'],programs:['◇','Programs'],founder:['◎','Coach Profile'],home:['⌂','Home Content'],clients:['▥','Clients'],faq:['☵','FAQs'],videos:['▶','Testimonials'],gallery:['▧','Gallery'],blogs:['✎','Blogs'],enquiries:['✉','Enquiries'],applications:['♙','Coach Applications'],appearance:['◐','Appearance'],settings:['⚙','Settings'],backup:['⇩','Backup & Activity']};
 function side(keys){return keys.map(k=>'<button class="'+(adminTab===k?'active':'')+'" data-action="goAdmin" data-key="'+E(k)+'"><span class="sideicon">'+tabs[k][0]+'</span>'+tabs[k][1]+'</button>').join('')}
 function toggleSidebar(force){const el=document.getElementById('sidebar'),overlay=document.getElementById('sidebar-overlay'),b=document.getElementById('admin-menu-toggle');if(!el)return;const open=typeof force==='boolean'?force:!el.classList.contains('open');el.classList.toggle('open',open);overlay?.classList.toggle('open',open);b?.setAttribute('aria-expanded',String(open))}
 function goAdmin(t){toggleSidebar(false);location.hash='admin/'+t;dialog.close()}
-function adminLayout(){return '<div class="admin-shell"><button class="sidebar-overlay" id="sidebar-overlay" aria-label="Close admin menu"></button><aside class="sidebar" id="sidebar"><button class="sidebar-close iconbtn" aria-label="Close admin menu">?</button><div class="admin-logo">'+logo()+'</div><h4>Workspace</h4>'+side(['overview','pages','programs','founder','home','clients','faq','videos','gallery','blogs'])+'<h4>People</h4>'+side(['enquiries','applications'])+'<h4>Site settings</h4>'+side(['appearance','settings','backup'])+'<h4>Account</h4><button type="button" data-change-password>Change Password</button></aside><div class="admin-main"><header class="admin-top"><div class="actions"><button class="iconbtn admin-mobile" id="admin-menu-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Admin menu">?</button><span class="admin-title">SAMKARSH Admin</span></div><div class="actions">'+link('home','View Website','btn outline small')+'<span class="pill">'+E(adminUser?.name||'Admin')+'</span>'+btn('Sign out',['logoutAdmin'],'btn outline small')+'</div></header><main class="admin-body"><h2>'+E(tabs[adminTab][1])+'</h2><p class="sub">'+adminSub()+'</p><div class="demo-alert">Changes save to the SAMKARSH server.</div>'+adminContent()+'</main></div></div>'}
+function adminLayout(){return '<div class="admin-shell"><button class="sidebar-overlay" id="sidebar-overlay" aria-label="Close admin menu"></button><aside class="sidebar" id="sidebar"><button class="sidebar-close iconbtn" aria-label="Close admin menu">&times;</button><div class="admin-logo">'+logo()+'</div><h4>Workspace</h4>'+side(['overview','pages','programs','founder','home','clients','faq','videos','gallery','blogs'])+'<h4>People</h4>'+side(['enquiries','applications'])+'<h4>Site settings</h4>'+side(['appearance','settings','backup'])+'<h4>Account</h4><button type="button" data-change-password>Change Password</button></aside><div class="admin-main"><header class="admin-top"><div class="actions"><button class="iconbtn admin-mobile" id="admin-menu-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Admin menu">&#9776;</button><span class="admin-title">SAMKARSH Admin</span></div><div class="actions">'+link('home','View Website','btn outline small')+'<span class="pill">'+E(adminUser?.name||'Admin')+'</span>'+btn('Sign out',['logoutAdmin'],'btn outline small')+'</div></header><main class="admin-body"><h2>'+E(tabs[adminTab][1])+'</h2><p class="sub">'+adminSub()+'</p><div class="demo-alert">Changes save to the SAMKARSH server.</div>'+adminContent()+'</main></div></div>'}
 function adminSub(){return ({overview:'Manage your content, programs and enquiries from one place.',pages:'Edit the title, content, SEO and navigation label of every page.',programs:'Create, update and remove training and coaching programs.',founder:'Manage the founder biography, focus areas and profile image.',home:'Customize homepage sections and learning approach.',clients:'Manage the client name grid.',faq:'Manage questions and answers.',videos:'Add approved YouTube testimonial videos. No sample testimonials have been fabricated.',gallery:'Upload approved photos and enable the optional Gallery page.',blogs:'Write articles and enable the optional Blogs page.',enquiries:'Review enquiries submitted from the website.',applications:'Review coach applications submitted from the website.',appearance:'Manage the original logo, brand palette and homepage image.',settings:'Update business information, social links and optional pages.',backup:'Export a complete demo backup or restore a saved backup.'})[adminTab]}
 function panel(title,content){return '<section class="admin-panel">'+(title?'<h3>'+E(title)+'</h3>':'')+content+'</section>'}
 function stat(v,l,sub){return '<div class="stat"><p>'+E(l)+'</p><strong>'+v+'</strong><p>'+E(sub)+'</p></div>'}
@@ -101,15 +116,48 @@ const configs={
  programs:{title:'Program',fields:[['Group','group','select',['Students and Freshers','Companies and Teams','Individual Coaching']],['Program title','title','text'],['Description','desc','textarea']],label:r=>r.title,sub:r=>r.group},
  faq:{title:'FAQ',fields:[['Question','q','text'],['Answer','a','textarea']],label:r=>r.q,sub:r=>r.a},
  videos:{title:'Testimonial',fields:[['Name','name','text'],['Role','role','text'],['Organization','org','text'],['YouTube URL','url','url'],['Verified one-line summary','summary','textarea']],label:r=>r.name,sub:r=>r.org},
- gallery:{title:'Gallery photo',fields:[['Caption','caption','text'],['Image URL','url','text']],label:r=>r.caption,sub:r=>'Approved photo'},
+ gallery:{title:'Gallery photo',fields:[['Caption','caption','text']],label:r=>r.caption,sub:r=>'Approved photo'},
  blogs:{title:'Blog article',fields:[['Title','title','text'],['Article','body','textarea']],label:r=>r.title,sub:r=>r.body.slice(0,100)},
  audience:{title:'Audience',fields:[['Title','title','text'],['Description','desc','textarea'],['Destination','link','select',['programs','companies','contact']],['Symbol','icon','text'],['Photo URL','image','text']],label:r=>r.title,sub:r=>r.desc},
  steps:{title:'Step',fields:[['Title','title','text'],['Description','desc','textarea']],label:r=>r.title,sub:r=>r.desc}
 };
 function collection(k){const c=configs[k],rows=state[k];return panel(c.title+' management','<div class="toolbar"><span class="pill">'+rows.length+' items</span>'+btn('Add '+c.title,['editItem',k,-1])+'</div><div class="admin-list">'+(rows.length?rows.map((r,i)=>'<div class="admin-row"><div><b>'+E(c.label(r))+'</b><p>'+E(c.sub(r))+'</p></div><div class="actions">'+btn('Edit',['editItem',k,i],'btn outline small')+btn('Delete',['deleteItem',k,i],'btn danger small')+'</div></div>').join(''):'<div class="empty">No approved items added yet.</div>')+'</div>')}
-function editItem(k,i){let c=configs[k],v=state[k][i]||{};modal((i<0?'Add ':'Edit ')+c.title,'<form data-submit="saveItem" data-key="'+E(k)+'" data-index="'+i+'"><div class="form-grid">'+c.fields.map(f=>field(f[0],f[1],f[2],v[f[1]]||'',((k==='gallery'&&f[1]==='url')||(k==='audience'&&f[1]==='image'))?false:true,true,f[3]||[])).join('')+((k==='gallery'||k==='audience')?'<label class="field full"><span>Or upload an image</span><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" name="upload"></label>':'')+'</div><button class="btn" style="margin-top:18px">Save</button></form>')}
+function editItem(k,i){let c=configs[k],v=state[k][i]||{};modal((i<0?'Add ':'Edit ')+c.title,'<form data-submit="saveItem" data-key="'+E(k)+'" data-index="'+i+'"><div class="form-grid">'+c.fields.map(f=>field(f[0],f[1],f[2],v[f[1]]||'',!(k==='audience'&&f[1]==='image'),true,f[3]||[])).join('')+((k==='gallery'||k==='audience')?'<label class="field full"><span>'+(k==='gallery'?(i<0?'Upload photo *':'Replace photo (optional)'):'Or upload an image')+'</span><input '+(k==='gallery'&&i<0?'required ':'')+'type="file" accept="image/png,image/jpeg,image/webp,image/gif" name="upload"></label>':'')+'</div><p role="alert"></p><button class="btn" style="margin-top:18px">Save</button></form>')}
 async function readImage(file){if(!file||!file.size)return '';if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)||file.size>1500000)throw Error('Choose a PNG, JPG, WEBP or GIF under 1.5 MB.');const fd=new FormData();fd.append('file',file);const r=await fetch('/api/admin/media',{method:'POST',credentials:'same-origin',headers:{'x-csrf-token':csrf},body:fd});const v=await r.json().catch(()=>({}));if(!r.ok)throw Error(v.error||'Upload failed');return v.url}
-async function saveItem(e,k,i){e.preventDefault();const fd=new FormData(e.target),v=Object.fromEntries(fd);if(k==='videos'&&!youtubeId(v.url)){toast('Please enter a valid YouTube URL.');return}if(k==='gallery'||k==='audience'){try{const img=await readImage(fd.get('upload')),key=k==='gallery'?'url':'image';if(img)v[key]=img;delete v.upload;if((k==='gallery'||v[key])&&!safeUrl(v[key])){toast('Choose an approved image or valid image URL.');return}}catch(err){toast(err.message);return}}if(i<0)state[k].push(v);else state[k][i]=v;dialog.close();persist('Saved successfully.','Updated '+configs[k].title);render(false)}
+async function saveItem(e,k,i){
+  e.preventDefault();
+  const form=e.target, button=form.querySelector('button'), error=form.querySelector('[role=alert]');
+  if(button.disabled)return;
+  const fd=new FormData(form), v=Object.fromEntries(fd);
+  button.disabled=true;
+  button.textContent='Saving…';
+  error.textContent='';
+  try {
+    if(k==='videos'&&!youtubeId(v.url))throw Error('Please enter a valid YouTube URL.');
+    if(k==='gallery'||k==='audience'){
+      const img=await readImage(fd.get('upload'));
+      delete v.upload;
+      if(k==='gallery'){
+        v.url=img||state.gallery[i]?.url;
+        if(!safeUrl(v.url))throw Error('Please upload a photo.');
+      }else{
+        if(img)v.image=img;
+        if(v.image&&!safeUrl(v.image))throw Error('Choose a valid image.');
+      }
+    }
+    const items=state[k].slice();
+    if(i<0)items.push(v);else items[i]=v;
+    const next={...state,[k]:items};
+    if(!await persist('Saved successfully.','Updated '+configs[k].title,next)){
+      error.textContent='Save failed. Please try again.';
+      return;
+    }
+    state=next;
+    if(form.isConnected)dialog.close();
+    render(false);
+  }catch(err){error.textContent=err.message}
+  finally{button.disabled=false;button.textContent='Save'}
+}
 function deleteItem(k,i){if(confirm('Delete this item?')){state[k].splice(i,1);persist('Item deleted.','Deleted '+configs[k].title);render(false)}}
 function saveTextList(e,k){e.preventDefault();state[k]=list(new FormData(e.target).get('items')).map(s=>s.trim()).filter(Boolean);persist('List updated.','Updated '+k);render(false)}
 function listEditor(k,t){return panel(t,'<form data-submit="saveTextList" data-key="'+E(k)+'">'+field('One item per line','items','textarea',state[k].join('\n'),false,true)+'<button class="btn small">Save list</button></form>')}
@@ -141,7 +189,36 @@ async function logoutAdmin(){try{await fetch('/api/auth/logout',{method:'POST',c
 function bindShellEvents(){const menu=document.getElementById('menu-toggle');if(menu)menu.addEventListener('click',()=>toggleNav());document.querySelectorAll('#navlinks a').forEach(a=>a.addEventListener('click',()=>toggleNav(false)));const adminMenu=document.getElementById('admin-menu-toggle');if(adminMenu)adminMenu.addEventListener('click',()=>toggleSidebar());const close=document.querySelector('.sidebar-close');if(close)close.addEventListener('click',()=>toggleSidebar(false));const overlay=document.getElementById('sidebar-overlay');if(overlay)overlay.addEventListener('click',()=>toggleSidebar(false));const businessForm=document.querySelector('.admin-business-settings');if(businessForm)businessForm.addEventListener('submit',saveSettings)}
 async function render(scroll=true){if(dialog.open)dialog.close();theme();let raw=(location.hash.slice(1)||'home').split('?'),route=raw[0],params=new URLSearchParams(raw[1]||'');if(route.startsWith('admin')){adminTab=route.split('/')[1]||'overview';if(!tabs[adminTab])adminTab='overview';current='admin';if(!adminUser){try{if(!await adminLoad()){app.innerHTML=loginView();document.title='SAMKARSH Admin | Sign in';return}}catch(err){app.innerHTML='<main class="admin-body"><section class="panel"><h2>Admin unavailable</h2><p>'+E(err.message)+'</p></section></main>';return}}app.innerHTML=adminLayout();document.title='SAMKARSH Admin | '+tabs[adminTab][1]}else{if(['learning-formats','institutional-training','women-empowerment','newsroom'].includes(route)){location.replace('#programs');return}if(!state.pages[route])route='home';current=route;document.title=state.pages[route].seo;document.querySelector('meta[name=description]').content=state.pages[route].description;app.innerHTML=publicPage(route,params.get('type')||'');if(scroll)fetch('/api/page-view',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({route})}).catch(()=>{})}bindShellEvents();if(scroll)window.scrollTo(0,0)}
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){toggleNav(false);toggleSidebar(false)}});
-window.addEventListener('hashchange',()=>render());loadPublic().finally(()=>render());
+let stream;
+function refreshPublic(){
+  if(!document.hidden&&!location.hash.startsWith('#admin'))loadPublic(true);
+}
+function watchPublic(){
+  if(document.hidden||location.hash.startsWith('#admin')){
+    stream?.close();
+    stream=null;
+  }else if(!stream&&window.EventSource){
+    stream=new EventSource('/api/site-events');
+    stream.onmessage=refreshPublic;
+    stream.onopen=refreshPublic;
+  }
+}
+app.addEventListener('input',event=>{
+  if(current!=='admin'&&event.target.form)event.target.form.dataset.dirty='true';
+});
+if(updates)updates.onmessage=refreshPublic;
+document.addEventListener('visibilitychange',()=>{watchPublic();refreshPublic()});
+window.addEventListener('hashchange',async()=>{
+  watchPublic();
+  if(current==='admin'&&!location.hash.startsWith('#admin')){
+    adminUser=null;
+    state=copy(D);
+    await loadPublic();
+  }
+  render();
+});
+setInterval(refreshPublic,30000);
+loadPublic().finally(()=>{render();watchPublic()});
 
 const clickActions = new Map(Object.entries({
   moreVideos: () => { videoLimit += 3; render(false); },

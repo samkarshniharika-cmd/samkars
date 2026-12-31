@@ -117,7 +117,24 @@ app.get('/api/site-settings', async (_req, res) => {
 // The approved demo keeps its complete editable document in one JSON setting.
 // Leads, sessions and activity remain separate private database records.
 const defaultsPath = path.resolve(process.cwd(), 'prisma/default-site-content.json');
+// Send invalidations only. The public endpoint supplies the sanitized content.
+const visitors = new Set<express.Response>();
+app.get('/api/site-events', (req, res) => {
+  res.set({
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-store, no-transform',
+    'X-Accel-Buffering': 'no'
+  });
+  res.write('retry: 10000\n: connected\n\n');
+  visitors.add(res);
+  const heartbeat = setInterval(() => res.write(': online\n\n'), 25000);
+  res.on('close', () => {
+    clearInterval(heartbeat);
+    visitors.delete(res);
+  });
+});
 app.get('/api/site-state', async (_req, res) => {
+  res.set('Cache-Control', 'no-cache');
   const saved = await prisma.siteSetting.findUnique({ where: { key: 'approved-site-content' } });
   const value: any = saved?.value ?? JSON.parse(fs.readFileSync(defaultsPath, 'utf8'));
   res.json({ ...value, enquiries: [], applications: [], activity: [], visits: {} });
@@ -146,6 +163,7 @@ app.put('/api/admin/site-state', allowRoles('SUPER_ADMIN','ADMIN','EDITOR'), asy
   if (!parsed.success || !parsed.data.brand || !parsed.data.pages || !Array.isArray(parsed.data.programs)) return res.status(400).json({ error: 'Invalid site content' });
   const { enquiries: _e, applications: _a, activity: _act, visits: _v, ...content } = parsed.data;
   const saved = await prisma.siteSetting.upsert({ where: { key: 'approved-site-content' }, create: { key: 'approved-site-content', value: content as any }, update: { value: content as any } });
+  for (const visitor of visitors) visitor.write('data: updated\n\n');
   await audit(req, 'UPDATE', 'ApprovedSiteContent', saved.key);
   res.json({ saved: true, updatedAt: saved.updatedAt });
 });
