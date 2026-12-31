@@ -126,3 +126,17 @@
 .admin-login-card .form{margin-top:24px;padding:0;border:0;background:transparent}
 .admin-login-card .form>.btn{width:100%;margin-top:5px}
 @media(max-width:480px){.admin-login-page{padding:18px}.admin-login-card{padding:28px 22px}}
+.floating-contact{position:fixed;right:max(16px,calc(env(safe-area-inset-right,0px) + 10px));bottom:max(16px,calc(env(safe-area-inset-bottom,0px) + 10px));z-index:40;display:flex;flex-direction:column;align-items:center;gap:10px}
+.contact-fab{position:relative;width:54px;height:54px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;color:#fff;box-shadow:0 5px 16px rgba(23,45,34,.22);transition:transform .18s ease,box-shadow .18s ease}
+.contact-fab:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(23,45,34,.27)}
+.contact-fab:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.contact-fab-call{background:#1D382A}
+.contact-fab-whatsapp{background:#25D366}
+.contact-fab svg{width:27px;height:27px;display:block;fill:currentColor}
+.contact-fab-call svg{width:25px;height:25px}
+.contact-fab-tooltip{position:absolute;right:calc(100% + 10px);top:50%;transform:translate(4px,-50%);padding:5px 9px;border-radius:6px;background:#1D382A;color:#fff;font-size:12px;font-weight:600;line-height:1.35;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease}
+.contact-fab:hover .contact-fab-tooltip,.contact-fab:focus-visible .contact-fab-tooltip{opacity:1;transform:translate(0,-50%)}
+.admin-toggle{display:flex;align-items:center;gap:10px;flex-direction:row}
+.admin-toggle input{width:18px;min-height:18px;accent-color:var(--green)}
+@media(max-width:780px){.contact-fab{width:48px;height:48px}.contact-fab svg{width:24px;height:24px}.contact-fab-call svg{width:23px;height:23px}.contact-fab-tooltip{display:none}.enquiry-wrap{padding-bottom:76px}.enquiry-wrap>.form{min-width:0;max-width:100%}.form-grid,.form-grid>.field{min-width:0;max-width:100%}.form input,.form textarea,.form select{min-width:0;max-width:100%}}
+@media(prefers-reduced-motion:reduce){.contact-fab,.contact-fab-tooltip{transition:none}}
