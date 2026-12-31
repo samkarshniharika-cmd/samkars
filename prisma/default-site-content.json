@@ -1,0 +1,278 @@
+{
+  "brand": {
+    "name": "SAMKARSH",
+    "tagline": "A Pull Towards Excellence!",
+    "green": "#1D382A",
+    "gold": "#F4B420",
+    "background": "#F5F6F4",
+    "logo": "assets/logo.webp",
+    "hero": "assets/original/workplace-readiness.webp",
+    "coachPhoto": "assets/original/coach-nihharika.webp",
+    "companyPhoto": "assets/original/corporate-training.webp",
+    "email": "samkarshho@gmail.com",
+    "phone": "+91 97736 11376",
+    "location": "Ghaziabad, Delhi NCR, India",
+    "linkedin": "",
+    "instagram": "",
+    "facebook": "",
+    "gallery": true,
+    "blogs": true
+  },
+  "pages": {
+    "home": {
+      "nav": "Home",
+      "title": "Workplace-Ready Teams and Professionals",
+      "subtitle": "Practical training for students, sales teams and managers in Delhi NCR and online.",
+      "section": "Empowering People. Developing Potential. Creating Excellence.",
+      "body": "At Samkarsh, we believe that every individual has the potential to achieve more. The right skills, mindset, guidance and opportunities can transform that potential into meaningful success.\n\nWe are a professional training, coaching and development institute dedicated to preparing individuals, strengthening teams and developing future-ready professionals.\n\nFrom classrooms to corporate boardrooms, we help people build the confidence, competence and capabilities needed to succeed in today's evolving world.",
+      "seo": "SAMKARSH | Workplace Readiness, Training & Coaching",
+      "description": "Practical training for students, sales teams and managers in Delhi NCR and online."
+    },
+    "about": {
+      "nav": "About Us",
+      "title": "About Samkarsh",
+      "subtitle": "Empowering People | Developing Potential",
+      "body": "Samkarsh is a training, coaching and professional development institute focused on bridging the gap between potential and performance.\n\nWe understand that academic qualifications and technical knowledge alone are not always enough to succeed in today's competitive professional environment.\n\nCommunication, confidence, adaptability, leadership, teamwork, problem-solving and professional conduct play an equally important role.\n\nAt Samkarsh, we help individuals develop these essential capabilities through structured training programs, interactive workshops, practical learning experiences and personalized coaching.\n\nWe work with educational institutions, corporate organizations, students, working professionals and entrepreneurs.",
+      "seo": "About SAMKARSH | Coach Nihharika",
+      "description": "Meet the founder and discover our philosophy of practical learning."
+    },
+    "programs": {
+      "nav": "Our Programs",
+      "title": "Skills Build Confidence. Confidence Creates Opportunities.",
+      "subtitle": "Programs for students, teams and individuals.",
+      "body": "",
+      "seo": "Programs | SAMKARSH",
+      "description": "Explore workplace readiness, corporate training, leadership and individual coaching programs."
+    },
+    "companies": {
+      "nav": "For Companies",
+      "title": "Training That Fits Your Team",
+      "subtitle": "Customized workplace training for customer-facing teams and managers.",
+      "body": "We design workplace readiness training for teams that deal with customers, including real estate, hospitality and healthcare.\n\nWhat we cover: customer communication, professional behaviour, teamwork, ownership and leadership.\n\nHow we work: a discussion about your needs, a training plan, a pilot session, then a review and next steps.\n\nFormats: at your office, online or blended.",
+      "seo": "Corporate Training | SAMKARSH",
+      "description": "Customized workplace readiness training for teams."
+    },
+    "coach": {
+      "nav": "Join as Coach",
+      "title": "Grow With Samkarsh",
+      "subtitle": "Join our community of coaches and trainers.",
+      "body": "We welcome coaches and trainers who care about practical learning and want to work with us on training assignments.",
+      "seo": "Join as Coach | SAMKARSH",
+      "description": "Apply to work with our coaching and training community."
+    },
+    "contact": {
+      "nav": "Contact Us",
+      "title": "Get in Touch",
+      "subtitle": "Let's talk about your goals.",
+      "body": "",
+      "seo": "Contact Us | SAMKARSH",
+      "description": "Contact SAMKARSH in Ghaziabad, Delhi NCR."
+    },
+    "privacy": {
+      "nav": "Privacy Policy",
+      "title": "Privacy Policy",
+      "subtitle": "",
+      "body": "We collect the details you share in our forms, such as your name, phone number, email address and message. We use them only to respond to your enquiry or application and to share information you have asked for. We do not sell your details. Service providers that run our website and email may process them for us. To see, correct or delete your details, or to withdraw consent, write to samkarshho@gmail.com.",
+      "seo": "Privacy Policy | SAMKARSH",
+      "description": "How we handle information submitted through our forms."
+    },
+    "gallery": {
+      "nav": "Gallery",
+      "title": "Our Gallery",
+      "subtitle": "Highlights from our training and coaching activities.",
+      "body": "",
+      "seo": "Gallery | SAMKARSH",
+      "description": "Highlights from Samkarsh."
+    },
+    "blogs": {
+      "nav": "Blogs",
+      "title": "Insights & Resources",
+      "subtitle": "Explore articles about skills, coaching and professional development.",
+      "body": "",
+      "seo": "Blogs | SAMKARSH",
+      "description": "Resources for professional growth."
+    }
+  },
+  "founder": {
+    "name": "Coach Nihharika",
+    "short": "Workplace Readiness Coach and NLP Practitioner with 20+ years of experience in marketing, leadership and corporate training.",
+    "body": "Samkarsh is founded by Coach Nihharika, a Certified Life & Business Coach, Soft Skills Trainer and Workplace Readiness Coach with over 20 years of professional experience across marketing, leadership, communication and corporate environments.\n\nHer professional journey and industry exposure have helped her understand an important reality: professional success requires much more than academic qualifications or technical expertise.\n\nIt requires the ability to communicate effectively, build relationships, adapt to change, demonstrate leadership and handle real-world workplace challenges.\n\nThrough Samkarsh, she aims to bridge the gap between education and employability, individual potential and professional performance, and business goals and people development.\n\nCoach Nihharika is committed to creating learning experiences that inspire confidence, encourage action and prepare people for meaningful success.",
+    "quote": "Your qualifications may open the door, but your skills, attitude and ability to perform help you grow.",
+    "focus": "Workplace Readiness & Employability Skills\nSoft Skills & Professional Communication\nLeadership & Personality Development\nCorporate Learning & Development\nLife & Business Coaching\nCareer Development & Professional Growth",
+    "experience": "20+"
+  },
+  "expertise": [
+    "Workplace Readiness & Soft Skills",
+    "Corporate Training & Employee Development",
+    "Career & Leadership Development",
+    "Life & Business Coaching"
+  ],
+  "audience": [
+    {
+      "title": "Companies and Teams",
+      "desc": "Build confident, customer-focused teams.",
+      "link": "companies",
+      "icon": "▦",
+      "image": "assets/original/corporate-training.webp"
+    },
+    {
+      "title": "Students and Freshers",
+      "desc": "Move from campus to corporate with confidence.",
+      "link": "programs",
+      "icon": "◇",
+      "image": "assets/original/classroom.webp"
+    },
+    {
+      "title": "Individuals",
+      "desc": "Grow through life and business coaching.",
+      "link": "programs",
+      "icon": "◎",
+      "image": "assets/original/coaching-workshop.webp"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Understand",
+      "desc": "We learn about your goals and challenges."
+    },
+    {
+      "title": "Design",
+      "desc": "We plan training around your needs."
+    },
+    {
+      "title": "Practise",
+      "desc": "You learn through role plays, activities and discussion."
+    },
+    {
+      "title": "Review",
+      "desc": "We check progress and agree next steps."
+    }
+  ],
+  "differentiators": [
+    "Learning that connects with real-world challenges.",
+    "Interactive and activity-based training methods.",
+    "Customized programs for different audiences.",
+    "Focus on measurable skill development.",
+    "Practical strategies that can be applied beyond the classroom."
+  ],
+  "philosophy": "We believe excellence is not a destination; it is a continuous journey of learning, improvement and growth.",
+  "approach": "Learning should be practical. Every program focuses on real workplace situations, practice and feedback.",
+  "programs": [
+    {
+      "group": "Students and Freshers",
+      "title": "Campus to Corporate: Workplace Readiness Accelerator",
+      "desc": "For final-year students and fresh graduates. Learn workplace behaviour, communication, interview confidence, resume writing and career planning. Online or offline."
+    },
+    {
+      "group": "Companies and Teams",
+      "title": "Sales and Customer-Facing Team Readiness",
+      "desc": "For sales, marketing and front-line teams. Learn customer communication, listening, handling objections, ownership and follow-up."
+    },
+    {
+      "group": "Companies and Teams",
+      "title": "Communication and Presentation Skills",
+      "desc": "For professionals and managers. Learn structured speaking, listening and presentations."
+    },
+    {
+      "group": "Companies and Teams",
+      "title": "Leadership and Management Development",
+      "desc": "For new and mid-level managers. Learn delegation, feedback and decision-making."
+    },
+    {
+      "group": "Individual Coaching",
+      "title": "Life Coaching",
+      "desc": "Set clear goals, build better habits and grow self-belief."
+    },
+    {
+      "group": "Individual Coaching",
+      "title": "Business Coaching",
+      "desc": "For founders and business owners who want clarity, planning and leadership support."
+    },
+    {
+      "group": "Individual Coaching",
+      "title": "Women’s Confidence and Leadership",
+      "desc": "Build voice, assertiveness and confidence."
+    }
+  ],
+  "clients": [
+    "MG Advertising Pvt. Ltd",
+    "UC India Pvt. Ltd.",
+    "HRIT University",
+    "RCCV College",
+    "CMP Girls Degree College",
+    "Uma Shankar Shastri Mahavidyalaya",
+    "Star Reality Group",
+    "Ascent Buildtech",
+    "Uninav Infra",
+    "MRJV Construction",
+    "Bal Jagat Senior Secondary School",
+    "Solisia Genetics LLP"
+  ],
+  "faq": [
+    {
+      "q": "What is workplace readiness?",
+      "a": "It is the set of skills and habits needed to do well at work, such as communication, teamwork, professional behaviour and ownership."
+    },
+    {
+      "q": "Who are your programs for?",
+      "a": "Students and freshers, working professionals, business owners and company teams."
+    },
+    {
+      "q": "Are programs online or offline?",
+      "a": "We offer online and offline training. The format depends on the program and your needs."
+    },
+    {
+      "q": "Can you design training for our company?",
+      "a": "Yes. We first discuss your team’s needs and then plan the training around them."
+    },
+    {
+      "q": "What is the fee?",
+      "a": "The fee depends on the program, format and group size. Send an enquiry and we will share the details."
+    },
+    {
+      "q": "How do I get started?",
+      "a": "Fill in the enquiry form or message us on WhatsApp."
+    }
+  ],
+  "videos": [],
+  "gallery": [
+    {
+      "caption": "Student training session",
+      "url": "assets/original/classroom.webp"
+    },
+    {
+      "caption": "Workplace readiness workshop",
+      "url": "assets/original/workplace-readiness.webp"
+    },
+    {
+      "caption": "Corporate team training",
+      "url": "assets/original/corporate-training.webp"
+    },
+    {
+      "caption": "Coach Nihharika",
+      "url": "assets/original/coach-nihharika.webp"
+    },
+    {
+      "caption": "Professional coaching workshop",
+      "url": "assets/original/coaching-workshop.webp"
+    }
+  ],
+  "blogs": [
+    {
+      "title": "From Campus to Corporate: Skills That Matter",
+      "body": "Starting your professional journey requires more than academic knowledge. Clear communication, teamwork, confidence and workplace etiquette can help you adapt to a new environment.\n\nPractise introducing yourself, listening actively and asking thoughtful questions. Prepare examples of your work and reflect on how you handle challenges. Small, consistent steps can help you build professional confidence."
+    },
+    {
+      "title": "Building Confident, Customer-Focused Teams",
+      "body": "Customer-facing roles require clear communication, active listening and ownership. Teams benefit from shared expectations and regular opportunities to practise real workplace situations.\n\nUse role plays to explore difficult conversations, share feedback respectfully and agree on follow-up actions. Focus on how your team can improve one behaviour at a time."
+    },
+    {
+      "title": "Developing a Growth Mindset at Work",
+      "body": "Professional development is an ongoing process. Define a meaningful goal, identify the skill you want to develop and create a realistic practice plan.\n\nSeek constructive feedback, reflect on what you learned and adjust your approach. Celebrate progress rather than waiting for perfection."
+    }
+  ],
+  "enquiries": [],
+  "applications": [],
+  "activity": [],
+  "visits": {}
+}
