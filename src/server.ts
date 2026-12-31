@@ -1,4 +1,5 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
+dotenv.config({ path: ['.env.local', '.env'] });
 import 'express-async-errors';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -16,11 +17,16 @@ import { prisma } from './db';
 import { allowRoles, audit, csrfToken, hashToken, issueSession, requireAdmin, requireCsrf } from './security';
 
 const app = express();
+const authUrl = process.env.NEON_AUTH_BASE_URL;
+const authOrigin = authUrl && new URL(authUrl).origin;
+app.get('/account-config', (_, res) => {
+  res.set('Cache-Control', 'no-store').json({ url: authUrl });
+});
 const port = Number(process.env.PORT || 3000);
 const origin = process.env.APP_ORIGIN || `http://localhost:${port}`;
 const modules = new Set(['homepage','navigation','contact-settings','footer','about','programs','corporate','coaches','coach-applications','gallery','blogs','clients','testimonials','faqs','privacy','terms','cookies','seo','social','theme','support-content']);
 app.set('trust proxy', process.env.NODE_ENV === 'production' ? 1 : false);
-app.use(helmet({ crossOriginResourcePolicy: { policy: 'same-site' }, contentSecurityPolicy: { directives: { defaultSrc: ["'self'"], imgSrc: ["'self'", 'data:'], styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'], fontSrc: ["'self'", 'https://fonts.gstatic.com'], scriptSrc: ["'self'"], connectSrc: ["'self'"], objectSrc: ["'none'"], baseUri: ["'self'"], frameAncestors: ["'none'"] } } }));
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'same-site' }, contentSecurityPolicy: { directives: { defaultSrc: ["'self'"], imgSrc: ["'self'", 'data:'], styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'], fontSrc: ["'self'", 'https://fonts.gstatic.com'], scriptSrc: ["'self'"], connectSrc: ["'self'", ...(authOrigin ? [authOrigin] : [])], objectSrc: ["'none'"], baseUri: ["'self'"], frameAncestors: ["'none'"] } } }));
 app.use(cors({ origin, credentials: true }));
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());

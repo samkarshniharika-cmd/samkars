@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Account | SAMKARSH</title>
+<style>
+body{background:#f6f5ed;color:#193828;font:1rem/1.5 system-ui;margin:0}
+main{max-width:24rem;margin:8vh auto;padding:2rem;background:white;border-radius:18px}
+a{color:inherit}input,button{box-sizing:border-box;width:100%;padding:.8rem;border:1px solid #809488;border-radius:8px;font:inherit;margin:.3rem 0 1rem}
+button{background:#193828;color:white;cursor:pointer}button:disabled{opacity:.6}
+</style>
+<main>
+<a href="/">← SAMKARSH</a>
+<h1>Create account</h1>
+<form hidden>
+<label>Name<input name="name" autocomplete="name" required maxlength="100"></label>
+<label>Email<input name="email" type="email" autocomplete="email" required></label>
+<label>Password<input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128"></label>
+<button>Create account</button>
+</form>
+<p role="status">Checking your session…</p>
+<button id="switch" hidden>Already registered? Sign in</button>
+<button id="logout" hidden>Sign out</button>
+</main>
+<script src="/account.bundle.js" defer></script>
+</html>

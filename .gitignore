@@ -8,3 +8,6 @@ uploads/
 
 .vercel
 .env*
+
+public/account.bundle.js
+.neon
