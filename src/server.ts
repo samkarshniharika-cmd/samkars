@@ -55,6 +55,35 @@ app.post('/api/auth/login', authLimiter, async (req, res) => {
   res.json({ id: user.id, name: user.name, email: user.email, role: user.role });
 });
 app.get('/api/auth/me', requireAdmin, (req, res) => res.json(req.admin));
+const passwordLimiter = rateLimit({ windowMs: 900000, limit: 8 });
+app.post('/api/auth/change-password', requireAdmin, requireCsrf, passwordLimiter, async (req, res) => {
+  const parsed = z.object({
+    currentPassword: z.string().min(1).max(200),
+    newPassword: z.string().min(14).max(200)
+  }).safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Use 14 to 200 characters for the new password.' });
+  const { currentPassword, newPassword } = parsed.data;
+  const id = req.admin!.id;
+  const user = await prisma.user.findUnique({ where: { id } });
+  if (!user?.active || !(await argon2.verify(user.passwordHash, currentPassword))) {
+    return res.status(403).json({ error: 'Current password is incorrect.' });
+  }
+  if (currentPassword === newPassword) return res.status(400).json({ error: 'Choose a different password.' });
+  const passwordHash = await argon2.hash(newPassword);
+  const changed = await prisma.$transaction(async tx => {
+    const result = await tx.user.updateMany({
+      where: { id, active: true, passwordHash: user.passwordHash },
+      data: { passwordHash }
+    });
+    if (!result.count) return false;
+    await tx.authSession.deleteMany({ where: { userId: id } });
+    await tx.auditLog.create({ data: { userId: id, action: 'PASSWORD_CHANGED', entity: 'User', entityId: id, ip: req.ip } });
+    return true;
+  });
+  if (!changed) return res.status(409).json({ error: 'Account changed. Sign in again.' });
+  res.clearCookie(process.env.NODE_ENV === 'production' ? '__Host-samkarsh' : 'samkarsh_session', { path: '/' });
+  res.sendStatus(204);
+});
 app.post('/api/auth/logout', requireAdmin, requireCsrf, async (req, res) => {
   const token = req.cookies?.[process.env.NODE_ENV === 'production' ? '__Host-samkarsh' : 'samkarsh_session'];
   if (typeof token === 'string') await prisma.authSession.deleteMany({ where: { tokenHash: hashToken(token) } });
